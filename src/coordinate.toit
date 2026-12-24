@@ -69,12 +69,18 @@ class Coordinate:
       return inside
 
     /*
-    Computes the perpendicular distance from the current coordinate to a line segment (p1, p2).
+    Computes the distance from the current coordinate to a line segment (p1, p2).
+    This is the perpendicular distance if the closest point lies between p1 and p2.
+    Otherwise it is the distance to the closer end of the segment.
     Uses the great-circle distance and bearings to estimate this distance.
     */
     distance-to-line p1/Coordinate p2/Coordinate -> float:
       ax := distance-to-coord p1
-      alpha := (abs ((p1.bearing-to p2) - (p1.bearing-to this))) / 180 * math.PI // Convert degrees to radians
+      if p1.lat == p2.lat and p1.lon == p2.lon: return ax
+      alpha := ((p1.bearing-to p2) - (p1.bearing-to this)) / 180 * math.PI // Convert degrees to radians
+      if (math.cos alpha) < 0: return ax // The closest point is p1.
+      beta := ((p2.bearing-to p1) - (p2.bearing-to this)) / 180 * math.PI
+      if (math.cos beta) < 0: return distance-to-coord p2 // The closest point is p2.
       return abs (math.sin alpha) * ax // Compute perpendicular distance
 
     /*
