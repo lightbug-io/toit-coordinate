@@ -129,6 +129,8 @@ test-distance-to-line:
   test-distance-to-line-on-10m-from-p2
   test-distance-to-line-10m-from-middle
   test-distance-to-line-10m-from-middle-other-side
+  test-distance-to-line-beyond-the-ends
+  test-distance-to-line-without-length
 
 test-distance-to-line-on-p1:
   p1 := Coordinate 0.0 0.0
@@ -193,6 +195,33 @@ test-distance-to-line-10m-from-middle-other-side:
       print "❌ test-distance-to-line-10m-from-middle-other-side Expected 10.0, got $distanceFixed"
   else:
       print "✅ test-distance-to-line-10m-from-middle-other-side passed"
+
+test-distance-to-line-beyond-the-ends:
+  p1 := Coordinate 0.0 0.0
+  p2 := Coordinate 0.1 0.0
+  [
+    [Coordinate 0.2 0.0, p2],
+    [Coordinate -0.1 0.0, p1],
+    [Coordinate 0.2 0.05, p2],
+    [Coordinate -0.1 -0.05, p1],
+  ].do: | entry/List |
+    coord/Coordinate := entry[0]
+    distance := coord.distance-to-line p1 p2
+    expected := coord.distance-to-coord entry[1]
+    if distance != expected:
+      print "❌ test-distance-to-line-beyond-the-ends Expected $expected, got $distance"
+    else:
+      print "✅ test-distance-to-line-beyond-the-ends passed"
+
+test-distance-to-line-without-length:
+  p := Coordinate 0.0 0.0
+  coord := Coordinate 0.1 0.0
+  distance := coord.distance-to-line p p
+  expected := coord.distance-to-coord p
+  if distance != expected:
+    print "❌ test-distance-to-line-without-length Expected $expected, got $distance"
+  else:
+    print "✅ test-distance-to-line-without-length passed"
 
 test-bearing-to:
     test-bearing-to-east
@@ -292,3 +321,11 @@ test-distance-to-polygon:
     print "❌ test-distance-to-polygon Expected 10, got $distanceOutsideFixed"
   else:
     print "✅ test-distance-to-polygon (outside) passed"
+
+  // In line with the upper edge, but 111 km away from it.
+  farCoord := Coordinate 1.0 2.0
+  distanceFar := farCoord.distance-to-polygon boundary
+  if not 111_000.0 < distanceFar < 111_300.0:
+    print "❌ test-distance-to-polygon Expected 111 km, got $distanceFar"
+  else:
+    print "✅ test-distance-to-polygon (far) passed"
